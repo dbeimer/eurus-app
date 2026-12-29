@@ -475,11 +475,7 @@ struct AcpSessionBody: View {
         case .tool:
             VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                switch item.status {
-                case "completed": Image(systemName: "checkmark").foregroundStyle(.secondary)
-                case "failed": Image(systemName: "xmark").foregroundStyle(.red)
-                default: ProgressView().controlSize(.mini)
-                }
+                ToolStatus(status: item.status)
                 Text(item.text).font(.footnote.monospaced()).foregroundStyle(.secondary).lineLimit(1)
             }
             .font(.footnote.weight(.semibold))
