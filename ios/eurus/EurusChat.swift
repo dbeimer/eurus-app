@@ -34,8 +34,24 @@ import SwiftUI
         if let i = calls.firstIndex(where: { $0.id == id }) {
             calls[i].status = status
             if !media.isEmpty { calls[i].media = media }
-        } else {
+        } else if status != "cancelled" { // retirada por un reinicio: su tarjeta ya no está
             calls.append(Call(id: id, at: Date(), title: title, status: status, media: media))
+        }
+    }
+}
+
+/// El estado de una llamada, en el chat de Eurus y en los paneles ACP.
+struct ToolStatus: View {
+    let status: String
+
+    var body: some View {
+        switch status {
+        case "completed": Image(systemName: "checkmark").foregroundStyle(.secondary)
+        case "failed": Image(systemName: "xmark").foregroundStyle(.red)
+        case "needs_approval": Label("Esperando aprobación", systemImage: "clock").fixedSize()
+        case "rejected": Label("Rechazada", systemImage: "nosign").foregroundStyle(.secondary).fixedSize()
+        case "cancelled": Label("Sin aprobar", systemImage: "nosign").foregroundStyle(.secondary).fixedSize()
+        default: ProgressView().controlSize(.mini)
         }
     }
 }
@@ -117,11 +133,7 @@ struct EurusChat: View {
         case let .tool(c):
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 10) {
-                    switch c.status {
-                    case "completed": Image(systemName: "checkmark").foregroundStyle(.secondary)
-                    case "failed": Image(systemName: "xmark").foregroundStyle(.red)
-                    default: ProgressView().controlSize(.mini)
-                    }
+                    ToolStatus(status: c.status)
                     Text(c.title).font(.footnote.monospaced()).foregroundStyle(.secondary).lineLimit(1)
                 }
                 .font(.footnote.weight(.semibold))
