@@ -125,10 +125,20 @@ struct EurusChat: View {
                     .padding(.leading, 48)
                     .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
-                MarkdownText(text: line.text)
-                    .opacity(m.isFinal ? 1 : 0.85)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contextMenu { Button("Copiar", systemImage: "doc.on.doc") { UIPasteboard.general.string = line.text } }
+                // Una tarjeta de Eurus viene dentro del texto: se dibuja en su sitio (EurusCard.swift).
+                let parts = EurusCard.split(line.text)
+                VStack(alignment: .leading, spacing: 14) {
+                    if !parts.before.isEmpty { MarkdownText(text: parts.before) }
+                    if let card = parts.card {
+                        EurusCardView(card: card) { label in
+                            Task { await session.send(text: "Respuesta a «\(card.title)»: \(label)") }
+                        }
+                    }
+                    if !parts.after.isEmpty { MarkdownText(text: parts.after) }
+                }
+                .opacity(m.isFinal ? 1 : 0.85)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contextMenu { Button("Copiar", systemImage: "doc.on.doc") { UIPasteboard.general.string = parts.before } }
             }
         case let .tool(c):
             VStack(alignment: .leading, spacing: 8) {
